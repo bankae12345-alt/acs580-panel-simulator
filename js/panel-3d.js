@@ -394,13 +394,27 @@ function initThreeJSStage() {
   t.renderer.outputEncoding = THREE.sRGBEncoding;
   t.renderer.toneMapping = THREE.ACESFilmicToneMapping;
   t.renderer.toneMappingExposure = 1.05;
-  t.scene.environment = createStudioEnvMap(t.renderer);
+  try {
+    t.scene.environment = createStudioEnvMap(t.renderer);
+  } catch (e) {
+    console.warn('EnvMap fallback:', e);
+  }
   stage.appendChild(t.renderer.domElement);
 
   t.cssRenderer = new THREE.CSS3DRenderer();
   t.cssRenderer.setSize(width, height);
   t.cssRenderer.domElement.className = 'panel-threejs-css3d';
   stage.appendChild(t.cssRenderer.domElement);
+
+  const syncStageSize = () => {
+    const w = stage.clientWidth || 360;
+    const h = stage.clientHeight || 490;
+    t.camera.aspect = w / h;
+    t.camera.updateProjectionMatrix();
+    t.renderer.setSize(w, h);
+    t.cssRenderer.setSize(w, h);
+  };
+  window.addEventListener('resize', syncStageSize);
 
   t.scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.55));
 
@@ -435,56 +449,68 @@ function initThreeJSStage() {
 
   const loader = new THREE.GLTFLoader();
   loader.load(
-    'assets/acs-ap-s.glb',
+    './assets/acs-ap-s.glb',
     gltf => {
-      const root = gltf.scene;
-      root.rotation.x = Math.PI / 2;
-      root.updateMatrixWorld(true);
+      try {
+        const root = gltf.scene;
+        root.rotation.x = Math.PI / 2;
+        root.updateMatrixWorld(true);
 
-      t.parts = [];
-      root.traverse(child => {
-        if (child.isMesh) {
-          child.material = createABBMaterialForPart(child.name);
-          child.userData.basePos = child.position.clone();
-          child.userData.explodeOffset = getExplodeOffsetMM(child.name);
-          t.parts.push(child);
-        }
-      });
+        t.parts = [];
+        root.traverse(child => {
+          if (child.isMesh) {
+            child.material = createABBMaterialForPart(child.name);
+            child.userData.basePos = child.position.clone();
+            child.userData.explodeOffset = getExplodeOffsetMM(child.name);
+            t.parts.push(child);
+          }
+        });
 
-      const box = new THREE.Box3().setFromObject(root);
-      const center = box.getCenter(new THREE.Vector3());
-      const size = box.getSize(new THREE.Vector3());
-      root.position.sub(center);
+        const box = new THREE.Box3().setFromObject(root);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        root.position.sub(center);
 
-      t.modelGroup = new THREE.Group();
-      t.modelGroup.scale.setScalar(PX_PER_MM);
-      t.modelGroup.add(root);
-      t.scene.add(t.modelGroup);
+        t.modelGroup = new THREE.Group();
+        t.modelGroup.scale.setScalar(PX_PER_MM);
+        t.modelGroup.add(root);
+        t.scene.add(t.modelGroup);
 
-      t.zBezel = 11.275 * PX_PER_MM;
-      t.zKeypad = (size.z / 2) * PX_PER_MM;
+        t.zBezel = 11.275 * PX_PER_MM;
+        t.zKeypad = (size.z / 2) * PX_PER_MM;
 
-      const ledGeo = new THREE.BoxGeometry(3.2, 1.5, 0.3);
-      const ledMat = new THREE.MeshStandardMaterial({
-        color: 0x056b2e,
-        emissive: 0x045222,
-        emissiveIntensity: 0.45,
-        roughness: 0.35,
-        toneMapped: false
-      });
-      t.ledMesh = new THREE.Mesh(ledGeo, ledMat);
-      t.ledMesh.position.set(-27.5, -16.0, 11.60);
-      t.modelGroup.add(t.ledMesh);
+        const ledGeo = new THREE.BoxGeometry(3.2, 1.5, 0.3);
+        const ledMat = new THREE.MeshStandardMaterial({
+          color: 0x056b2e,
+          emissive: 0x045222,
+          emissiveIntensity: 0.45,
+          roughness: 0.35,
+          toneMapped: false
+        });
+        t.ledMesh = new THREE.Mesh(ledGeo, ledMat);
+        t.ledMesh.position.set(-27.5, -16.0, 11.60);
+        t.modelGroup.add(t.ledMesh);
 
-      t.ready = true;
-      setThreeStatus('', true);
-      mountPanelOverlayToCSS3D();
-      switchRenderMode('threejs');
+        t.ready = true;
+        setThreeStatus('', true);
+        syncStageSize();
+        mountPanelOverlayToCSS3D();
+        switchRenderMode('threejs');
+      } catch (err) {
+        console.warn('Error inisialisasi scene 3D:', err);
+        setThreeStatus('Gagal render 3D di perangkat ini — Mode 2D aktif', false);
+        switchRenderMode('css2d');
+      }
     },
-    undefined,
+    xhr => {
+      if (xhr && xhr.total) {
+        const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+        setThreeStatus(`Memuat model 3D ACS-AP-S... ${pct}%`, false);
+      }
+    },
     err => {
       console.warn('Gagal memuat assets/acs-ap-s.glb (fallback ke Mode 2D):', err);
-      setThreeStatus('Buka lewat localhost untuk 3D GLB — Mode 2D aktif', false);
+      setThreeStatus('Model 3D gagal dimuat — Mode 2D aktif', false);
       switchRenderMode('css2d');
     }
   );
