@@ -1,0 +1,7 @@
+# Source CAD besar (tidak dipakai browser; acs-ap-s.glb sudah cukup)
+assets/*.stp
+assets/*.step
+
+# OS & editor
+.DS_Store
+Thumbs.db

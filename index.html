@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulator HMI ABB ACS-AP-S — VSD ACS580 R10 (Modular IDE)</title>
+  <link rel="stylesheet" href="css/panel-physical.css">
+  <link rel="stylesheet" href="css/lcd-screen.css">
+  <link rel="stylesheet" href="css/sim-workbench.css">
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- ==================== PANEL FISIK ABB ACS-AP-S (3D STAGE) ==================== -->
+  <div class="panel-wrapper">
+    <div class="panel-stage-header">ABB ACS580 Remote Assistance View</div>
+    <div class="panel-3d-controls" title="Kontrol Tampilan Panel">
+      <label class="ctrl-3d-group">
+        <span>Mode</span>
+        <select class="sel-3d-ctrl" id="sel3DMode">
+          <option value="threejs" selected>3D</option>
+          <option value="css2d">2D</option>
+        </select>
+      </label>
+      <label class="ctrl-3d-group" id="grp3DView">
+        <span>View</span>
+        <select class="sel-3d-ctrl" id="sel3DView">
+          <option value="front" selected>Front</option>
+          <option value="tilt">Isometric 3D</option>
+          <option value="back">Rear</option>
+        </select>
+      </label>
+      <div class="ctrl-3d-group" id="grp3DExplode">
+        <button class="btn-3d-view" id="btnExplode3D" title="Urai komponen 3D (Exploded View)">Exploded</button>
+        <input type="range" class="rng-3d-explode" id="rngExplode3D" min="0" max="100" value="0" title="Atur jarak Exploded View">
+      </div>
+    </div>
+
+    <div class="panel-threejs-stage" id="panelThreeStage">
+      <div class="panel-threejs-status" id="panelThreeStatus">Memuat model 3D ACS-AP-S...</div>
+    </div>
+
+    <div class="panel-3d-scene" id="panelCssScene">
+      <div class="panel-3d-card" id="panel3DCard">
+        <!-- SISI DEPAN: Panel Interaktif Penuh -->
+        <div class="panel-face-front">
+    <div class="panel-clip" title="Retaining clip"></div>
+    <div class="acs-panel" id="acsPanel">
+      <div class="panel-upper">
+        <div class="panel-brand-row">
+          <div class="abb-logo">ABB</div>
+          <div class="panel-owner-tag">@soekisnow.id</div>
+          <div class="panel-model-tag">ACS-AP-S &bull; R10 v4</div>
+        </div>
+
+        <div class="lcd-bezel">
+          <div class="lcd-screen" id="lcdScreen">
+            <div class="lcd-header">
+              <div class="lcd-hdr-left" id="hdrLeft">Local</div>
+              <div class="lcd-hdr-mid">
+                <span class="rot-icon" id="hdrRotIcon"></span>
+                <span id="hdrDriveName">EP060–0003</span>
+              </div>
+              <div class="lcd-hdr-right">
+                <span class="hdr-ref-arrows" id="hdrRefArrows"></span>
+                <span class="hdr-lock-icon" id="hdrLockIcon" title="Parameter Lock Status"></span>
+                <span id="hdrRef">50.0 Hz</span>
+              </div>
+            </div>
+            <div class="lcd-body" id="lcdBody"></div>
+            <div class="lcd-footer">
+              <div class="lcd-ftr-btn" id="ftrLeft">Options</div>
+              <div class="lcd-clock" id="ftrClock">12:00</div>
+              <div class="lcd-ftr-btn right" id="ftrRight">Menu</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="softkey-row">
+          <button class="btn-softkey" id="btnSoftLeft" title="Left Softkey (Esc / Backspace / F1)">
+            <svg viewBox="0 0 42 16"><path d="M4 12 L27 12 L37 4"/></svg>
+          </button>
+          <button class="btn-softkey" id="btnSoftRight" title="Right Softkey (Enter / F2)">
+            <svg viewBox="0 0 42 16"><path d="M5 4 L15 12 L38 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-lower">
+        <div class="status-led-box" title="Status LED ACS-AP-S">
+          <div class="status-led" id="statusLed"></div>
+        </div>
+
+        <div class="nav-cluster">
+          <div class="dpad">
+            <button class="kbtn btn-arrow btn-up" id="btnUp" title="Up (ArrowUp)">&#9650;</button>
+            <button class="kbtn btn-arrow btn-left" id="btnLeft" title="Left (ArrowLeft)">&#9664;</button>
+            <button class="kbtn btn-arrow btn-right" id="btnRight" title="Right (ArrowRight)">&#9654;</button>
+            <button class="kbtn btn-arrow btn-down" id="btnDown" title="Down (ArrowDown)">&#9660;</button>
+          </div>
+          <button class="kbtn btn-help" id="btnHelp" title="Help (? / H)">?</button>
+        </div>
+
+        <div class="ctrl-row">
+          <button class="kbtn btn-stop" id="btnStop" title="Stop (S)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c91820" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9"/>
+              <polygon points="7.5,8.5 16.5,8.5 12,17.5" fill="none"/>
+            </svg>
+            <span>Stop</span>
+          </button>
+          <button class="kbtn btn-locrem" id="btnLocRem" title="Local / Remote (L)">Loc/Rem</button>
+          <button class="kbtn btn-start" id="btnStart" title="Start (R)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#147a3e" stroke-width="2.2">
+              <polygon points="12,3 21,12 12,21 3,12"/>
+              <line x1="12" y1="7.5" x2="12" y2="16.5"/>
+            </svg>
+            <span>Start</span>
+          </button>
+        </div>
+
+        <div class="panel-bottom-row">
+          <div class="usb-flap" id="btnUsbFlap" title="Mini-B USB Port (Drive Composer)">
+            <svg viewBox="0 0 24 24">
+              <path d="M15 7v4h1v2h-3V5h2l-3-4-3 4h2v8H8v-2.07c.7-.37 1.2-1.08 1.2-1.93 0-1.21-.99-2.2-2.2-2.2-1.21 0-2.2.99-2.2 2.2 0 .85.5 1.56 1.2 1.93V13c0 1.11.89 2 2 2h3v3.05c-.71.37-1.2 1.1-1.2 1.95 0 1.22.99 2.2 2.2 2.2s2.2-.98 2.2-2.2c0-.85-.49-1.58-1.2-1.95V15h3c1.11 0 2-.89 2-2v-2h1V7h-4z"/>
+            </svg>
+          </div>
+          <div class="body-copyright">&copy; @soekisnow.id</div>
+        </div>
+      </div>
+
+        </div>
+
+        <!-- SISI BELAKANG: Housing Belakang, Baterai CR2032, Port RJ45 & Nameplate -->
+        <div class="panel-face-back">
+          <div class="back-header-slot">
+            <span style="font-size:11px;font-weight:700;color:#334155;">REAR HOUSING</span>
+            <div class="back-clip-mech">RETAINING CLIP</div>
+          </div>
+
+          <div class="back-nameplate">
+            <div class="np-brand">ABB</div>
+            <div>Type : <strong>ACS-AP-S</strong> (Assistant Panel)</div>
+            <div>Code : 3AUA0000064884 &bull; HW: L</div>
+            <div>S/N  : I1010031SB &bull; Made in Finland</div>
+            <div>Drive: EP060–0003 (ACS580-04-657A-4 R10)</div>
+          </div>
+
+          <div class="back-hardware-row">
+            <div class="rj45-port-box">
+              <div class="rj45-socket"></div>
+              <strong>RJ45 Panel Port</strong><br>
+              RS-485 / Panel Bus
+            </div>
+
+            <div class="battery-bay" id="batteryBay" title="Klik untuk membuka/menutup tutup baterai CR2032">
+              <strong style="font-size:11px;">BATTERY</strong>
+              <span style="font-size:9px;margin-top:2px;">CR2032 (3V)<br>Klik buka</span>
+            </div>
+          </div>
+
+          <div class="back-footer-note">
+            <strong>Tahap 3D IDE:</strong> Sisi belakang ini adalah <em>scaffold</em> CSS 3D.<br>
+            Taruh foto fisik sisi belakang di folder <code>assets/</code> untuk upgrade ke Three.js / tekstur presisi.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PANEL KONTROL BANTU SIMULASI ==================== -->
+  <div class="side-panel-container">
+    <div class="side-header-actions">
+      <div class="doc-badge">ACS580 R10 FW v4 &bull; 47 Grup / 1.058 Par</div>
+      <button class="side-toggle-btn" id="btnToggleSim">Sembunyikan Panel</button>
+    </div>
+
+    <div class="sim-panel" id="simPanel">
+      <div class="sim-title">
+        <span>VSD ACS580 R10 — 355 kW / 616 A</span>
+        <span class="badge-state" id="simDriveBadge">STOPPED</span>
+      </div>
+
+      <div class="kpi-mini-grid">
+        <div class="kpi-mini"><label>Freq</label><strong id="miniFreq">0.0 Hz</strong></div>
+        <div class="kpi-mini"><label>Speed</label><strong id="miniSpeed">0 rpm</strong></div>
+        <div class="kpi-mini"><label>Curr</label><strong id="miniCurr">0.0 A</strong></div>
+        <div class="kpi-mini"><label>DC Bus</label><strong id="miniDc">527 V</strong></div>
+        <div class="kpi-mini"><label>I²t / °C</label><strong id="miniTherm">16% / 24°</strong></div>
+      </div>
+
+      <div class="scada-card" id="scadaCard">
+        <div class="scada-motor-box">
+          <svg class="scada-motor-svg" viewBox="0 0 110 74" aria-label="SCADA Motor">
+            <rect x="18" y="14" width="56" height="46" rx="6" fill="#273244" stroke="#64748b" stroke-width="2"/>
+            <line x1="26" y1="18" x2="66" y2="18" stroke="#475569" stroke-width="2"/>
+            <line x1="26" y1="25" x2="66" y2="25" stroke="#475569" stroke-width="2"/>
+            <line x1="26" y1="49" x2="66" y2="49" stroke="#475569" stroke-width="2"/>
+            <line x1="26" y1="56" x2="66" y2="56" stroke="#475569" stroke-width="2"/>
+            <rect x="74" y="31" width="22" height="12" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+            <rect x="24" y="60" width="12" height="7" rx="1" fill="#475569"/>
+            <rect x="56" y="60" width="12" height="7" rx="1" fill="#475569"/>
+            <circle cx="46" cy="37" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" id="scadaMotorRing"/>
+            <g id="scadaMotorRotor" transform="rotate(0 46 37)">
+              <line x1="46" y1="23" x2="46" y2="51" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="32" y1="37" x2="60" y2="37" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="46" cy="37" r="4" fill="#e2e8f0"/>
+            </g>
+          </svg>
+          <div class="scada-motor-meta">
+            <span class="scada-motor-title" id="scadaMotorState">MOTOR IDLE</span>
+            <span class="scada-motor-sub" id="scadaMotorDir">0 rpm • Load 0%</span>
+          </div>
+        </div>
+        <div class="scada-gauge-row">
+          <div class="scada-gauge">
+            <svg viewBox="0 0 64 40">
+              <path d="M8 34 A 24 24 0 0 1 56 34" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              <path d="M8 34 A 24 24 0 0 1 56 34" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="75.4" id="scadaArcSpeed"/>
+            </svg>
+            <strong id="scadaValSpeed">0</strong>
+            <label>RPM</label>
+          </div>
+          <div class="scada-gauge">
+            <svg viewBox="0 0 64 40">
+              <path d="M8 34 A 24 24 0 0 1 56 34" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              <path d="M8 34 A 24 24 0 0 1 56 34" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="75.4" id="scadaArcFreq"/>
+            </svg>
+            <strong id="scadaValFreq">0.0</strong>
+            <label>Hz</label>
+          </div>
+          <div class="scada-gauge">
+            <svg viewBox="0 0 64 40">
+              <path d="M8 34 A 24 24 0 0 1 56 34" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              <path d="M8 34 A 24 24 0 0 1 56 34" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" stroke-dasharray="75.4" stroke-dashoffset="75.4" id="scadaArcLoad"/>
+            </svg>
+            <strong id="scadaValLoad">0%</strong>
+            <label>LOAD</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <h4>Referensi, Mode &amp; Beban <span id="lblActiveMode" style="color:#38bdf8;">Scalar • Hand/Auto</span></h4>
+        <div class="slider-row">
+          <span id="lblLocalRef">Panel Ref</span>
+          <input type="range" id="slLocalRef" min="0" max="50" step="0.1" value="50">
+          <span class="slider-val" id="valLocalRef">50.0 Hz</span>
+        </div>
+        <div class="slider-row">
+          <span>Load Torque</span>
+          <input type="range" id="slLoad" min="10" max="220" step="5" value="65">
+          <span class="slider-val" id="valLoad">65 %</span>
+        </div>
+        <div class="util-row" style="margin-top:6px;">
+          <button class="btn-act btn-util" id="btnQuickRamp">Ramp 5s</button>
+          <button class="btn-act btn-clr" id="btnResetRamp">Ramp 20s</button>
+          <button class="btn-act btn-blue" id="btnPresetPhoto" title="Replikasi foto Remote ▲▼ 48.6 Hz">Preset Remote ▲▼</button>
+          <button class="btn-act btn-clr" id="btnToggleModeQuick">Scalar/Vector</button>
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <h4>Hardware Safety &amp; I/O (Remote: <span id="lblExtLoc" style="color:#4ade80;">EXT1</span>)</h4>
+        <div class="di-grid" id="hwGrid" style="margin-bottom:6px;">
+          <button class="di-btn on" id="btnHW_STO"><strong>STO X4: OK</strong><span>Closed (Safe)</span></button>
+          <button class="di-btn on" id="btnHW_Motor"><strong>Motor: ON</strong><span>Connected</span></button>
+          <button class="di-btn on" id="btnHW_Mains"><strong>Mains: 400V</strong><span>Normal AC</span></button>
+        </div>
+        <div class="di-grid" id="diGrid"></div>
+        <div style="margin-top:8px;">
+          <div class="slider-row">
+            <span>AI1 (0–10 V)</span>
+            <input type="range" id="slAI1" min="0" max="10" step="0.1" value="6.0">
+            <span class="slider-val" id="valAI1">6.00 V</span>
+          </div>
+          <div class="slider-row">
+            <span>AI2 (4–20 mA)</span>
+            <input type="range" id="slAI2" min="4" max="20" step="0.2" value="12.0">
+            <span class="slider-val" id="valAI2">12.0 mA</span>
+          </div>
+        </div>
+        <div class="ro-row">
+          <div class="ro-pill" id="pillRO1">RO1: Ready</div>
+          <div class="ro-pill" id="pillRO2">RO2: Run</div>
+          <div class="ro-pill" id="pillRO3">RO3: Fault(-1)</div>
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <h4>Injeksi Fault, Warning &amp; Autoreset</h4>
+        <div class="fault-controls">
+          <select id="selFaultCode">
+            <option value="2310">2310 Overcurrent</option>
+            <option value="3130">3130 Input phase loss</option>
+            <option value="3210">3210 DC link overvoltage</option>
+            <option value="3220">3220 DC link undervoltage</option>
+            <option value="3381">3381 Output phase loss</option>
+            <option value="4310">4310 Excess temperature</option>
+            <option value="5091">5091 Safe torque off (STO)</option>
+            <option value="7081">7081 Control panel loss</option>
+            <option value="7121">7121 Motor stall</option>
+            <option value="7122">7122 Motor overload</option>
+            <option value="7310">7310 Overspeed (Vector)</option>
+            <option value="73F0">73F0 Overfrequency (Scalar)</option>
+            <option value="9081">9081 External fault 1</option>
+          </select>
+          <button class="btn-act btn-trig" id="btnTrigFault">Fault</button>
+          <button class="btn-act btn-warn" id="btnTrigWarn">Warning</button>
+          <button class="btn-act btn-clr" id="btnClearAll">Reset</button>
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <h4>Lock, ID Run &amp; Backup <span id="lblLockState" style="color:#fbbf24;">LOCKED</span></h4>
+        <div class="util-row">
+          <button class="btn-act btn-warn" id="btnOpen9602">96.02 Lock (358)</button>
+          <button class="btn-act btn-blue" id="btnOpenIDRun">ID Run (99.13)</button>
+          <button class="btn-act btn-clr" id="btnExportJSON">Export JSON</button>
+          <button class="btn-act btn-clr" id="btnImportJSON">Import JSON</button>
+          <button class="btn-act btn-clr" id="btnUsbSim">USB</button>
+          <button class="btn-act btn-clr" id="btnGoHome">Home</button>
+        </div>
+        <input type="file" id="fileImportJSON" accept=".json" style="display:none;">
+      </div>
+
+      <div class="sim-card kbd-help">
+        <kbd>&#8593;</kbd><kbd>&#8595;</kbd><kbd>&#8592;</kbd><kbd>&#8594;</kbd> Navigasi/Edit &nbsp;|&nbsp;
+        <kbd>Esc</kbd> Softkey Kiri &nbsp;|&nbsp; <kbd>Enter</kbd> Kanan &nbsp;|&nbsp;
+        <kbd>R</kbd> Start &nbsp;|&nbsp; <kbd>S</kbd> Stop &nbsp;|&nbsp; <kbd>L</kbd> Loc/Rem &nbsp;|&nbsp; <kbd>?</kbd> Help &nbsp;|&nbsp; <kbd>D</kbd> Default
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Urutan Script Standar (Bekerja offline via double-click file:// maupun Live Server) -->
+<script src="data/params-r10.js"></script>
+<script src="js/db-catalog.js"></script>
+<script src="js/state.js"></script>
+<script src="js/firmware-engine.js"></script>
+<script src="js/storage-macros.js"></script>
+<script src="js/lcd-renderer.js"></script>
+<script src="js/menu-navigation.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS3DRenderer.js"></script>
+<script src="js/panel-3d.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

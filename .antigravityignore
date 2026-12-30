@@ -1,0 +1,3 @@
+# Abaikan database parameter berukuran besar (~114 KB) dari indeks konteks otomatis
+# agar kuota Starter/Plus di Antigravity IDE lebih hemat.
+data/params-r10.js
